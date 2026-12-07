@@ -1,0 +1,29 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: travel-notebook-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+  mysql:
+    image: mysql:8.4
+    container_name: project-mysql
+    restart: unless-stopped
+    command: ["--default-time-zone=+00:00"]
+    ports:
+        - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?.env에 MYSQL_ROOT_PASSWORD를 설정하세요}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?.env에 MYSQL_DATABASE를 설정하세요}
+      MYSQL_USER: ${MYSQL_USER:?.env에 MYSQL_USER를 설정하세요}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?.env에 MYSQL_PASSWORD를 설정하세요}
+      TZ: Asia/Seoul
+volumes:
+  mysql_data:
+  redis_data:
